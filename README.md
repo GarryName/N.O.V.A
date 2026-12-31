@@ -15,13 +15,14 @@ Built from the **NOVA Project Design Document** (Portfolio planning edition).
 
 ## Quick start (Windows)
 
-1. Open `nova\run_nova.bat` (or run the commands below).
+1. Download the repository and open `run_nova.bat` (or run the commands below).
 2. The backend installs its Python dependencies and starts FastAPI on `http://127.0.0.1:8765`.
 3. Open `http://127.0.0.1:8765` in your browser — the dashboard loads automatically.
 
 Manual:
 ```powershell
-cd C:\Users\vahra\Downloads\N.O.V.A\nova\backend
+cd N.O.V.A
+cd backend
 python -m pip install -r requirements.txt
 python run.py
 ```
@@ -29,9 +30,12 @@ python run.py
 ## Project layout
 
 ```
-nova/
+N.O.V.A/
 ├── run_nova.bat                 # Windows launcher
 ├── nova.config.json             # Configuration (interval, retention, AI, port)
+├── .env.example                 # Optional AI-provider environment template
+├── LICENSE
+├── README.md
 ├── backend/
 │   ├── run.py                   # Uvicorn entry point
 │   ├── requirements.txt         # Python dependencies
@@ -51,16 +55,17 @@ nova/
 ├── frontend/
 │   ├── index.html               # Dashboard shell
 │   ├── app.css                  # Styles
-│   └── app.js                   # Zero-dependency frontend (WS + REST)
-└── tests/
-    ├── test_collector.py
-    ├── test_alerting.py
-    └── test_diagnostics.py
+│   ├── app.js                   # Zero-dependency frontend (WS + REST)
+│   ├── nova-logo.svg            # Full brand lockup
+│   └── nova-mark.svg            # App icon and favicon
 ```
 
 ## Configuration
 
-Edit `nova/nova.config.json` (or set `NOVA_*` environment variables):
+Edit `nova.config.json` (or set `NOVA_*` environment variables). Remote AI is
+disabled by default. To enable it, opt in through Settings and add your chosen
+provider's key to a local `.env` file using `.env.example` as a template.
+Never commit `.env` or API keys.
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -69,9 +74,9 @@ Edit `nova/nova.config.json` (or set `NOVA_*` environment variables):
 | `db_path` | SQLite database file | `nova.db` |
 | `local_first` | Run entirely offline (no telemetry leaves machine) | `true` |
 | `redact_process_names` | Replace process names with a generic label before storage/display | `false` |
-| `ai_enabled` | Opt-in to AI explanations (needs `ai_api_key`) | `false` |
-| `ai_api_key` | Your AI provider API key | `""` |
-| `ai_model` | AI model to use | `gpt-4o-mini` |
+| `ai_enabled` | Allow remote AI explanations | `false` |
+| `ai_provider` | Selected AI provider | `nvidia` |
+| `ai_model` | Selected AI model | Configured model |
 | `alert_dedup_window_seconds` | Minimum seconds between repeat alerts | 300 |
 | `host` / `port` | Backend bind address | `127.0.0.1:8765` |
 
@@ -88,40 +93,29 @@ Edit `nova/nova.config.json` (or set `NOVA_*` environment variables):
 - `GET /api/alerts/rules`, `POST /api/alerts/rules` — manage alert rules
 - `WS /api/ws/metrics` — live metric stream
 
-## Running the tests
+## Verify the installation
 
 ```powershell
-cd C:\Users\vahra\Downloads\N.O.V.A\nova\backend
-python -m pytest ../tests -q
+cd N.O.V.A
+cd backend
+python run.py
 ```
 
-## What's built vs. what's planned
+Then open `http://127.0.0.1:8765/health` to verify the server is running.
 
-**Built (this release):**
+## What's included
+
 - Collector, FastAPI backend, SQLite time-series storage, WebSocket live stream
 - Dashboard with live charts, saved history, process explorer, and CSV/JSON export
 - Alerting engine (persistent threshold rules + sustained + dedup + acknowledge)
 - Diagnostics assistant (rule-based, evidence-grounded)
 - Optional AI explanations and process-name redaction
 - Default alert rules: High CPU (>85%), High Memory (>90%), High Disk (>90%)
-- Packaged Windows `.exe` (see `dist/exe/` — double-click `NOVA.exe`, no install needed)
 
-**Future scope (per design doc):**
-- PostgreSQL multi-device backend (SQLite is the default)
-- React migration (frontend is currently vanilla JS)
-
-## Building the .exe (Windows)
-
-NOVA can be packaged as a standalone Windows executable using PyInstaller:
-
-```powershell
-pip install pyinstaller
-cd dist/exe
-.\build_exe.ps1
-```
-
-> **Python version:** PyInstaller does not support Python 3.14+. Use Python 3.8–3.13 to build. Create a clean venv, install only NOVA's dependencies, then run the build script. The built `.exe` runs on any Windows machine — no Python installation needed on the target.
+This repository is the runnable source distribution. It does not include a
+packaged Windows executable.
 
 ## Privacy
 
-NOVA is local-first by default. No telemetry is sent anywhere unless you explicitly set `ai_enabled: true` and provide an API key. Process names can be redacted via configuration.
+NOVA is local-first by default. Remote AI requests are only made after you
+opt in and configure a provider key. Process names can be redacted via settings.

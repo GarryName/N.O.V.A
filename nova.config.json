@@ -4,7 +4,7 @@
   "db_path": "nova.db",
   "local_first": true,
   "redact_process_names": false,
-  "ai_enabled": true,
+  "ai_enabled": false,
   "ai_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "ai_provider": "nvidia",
   "nvidia_base_url": "https://integrate.api.nvidia.com/v1",
