@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="Private, local-first observability for your computer. Understand performance, spot trends, and get actionable diagnostics.">
+  <link rel="icon" type="image/svg+xml" href="nova-mark.svg">
+  <title>NOVA — System Observatory</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="NOVA home">
+        <picture class="brand-identity" aria-hidden="true">
+          <source media="(max-width: 930px)" srcset="nova-mark.svg">
+          <img src="nova-logo.svg" alt="">
+        </picture>
+        <span class="brand-mobile-name" aria-hidden="true">NOVA</span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span>Overview<span class="nav-indicator"></span></a>
+        <a class="nav-link" href="#activity"><span class="nav-icon">⌁</span>Performance</a>
+        <a class="nav-link" href="#alerts"><span class="nav-icon">⌑</span>Alerts<span class="nav-count" id="alertCount">0</span></a>
+        <a class="nav-link" href="#processes"><span class="nav-icon">▤</span>Processes</a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <section class="privacy-card">
+        <span class="privacy-icon" aria-hidden="true">⌂</span>
+        <div><strong>Your machine. Your data.</strong><p>NOVA runs locally. Nothing is sent to the cloud by default.</p></div>
+        <span class="privacy-live"><i></i> LOCAL MODE</span>
+      </section>
+      <div class="sidebar-footer">
+        <span class="version-mark"><span class="version-orbit"></span></span>
+        <div><strong>NOVA</strong><small>PERSONAL OBSERVABILITY</small></div>
+        <button class="icon-button sidebar-settings" id="settingsBtn" title="Open settings" aria-label="Open settings">⚙</button>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>WORKSPACE</span><b>/</b><strong>OVERVIEW</strong></div>
+        <div class="topbar-right">
+          <button class="command-trigger" id="openCommandPalette" type="button" aria-label="Open command palette, Control K">
+            <span aria-hidden="true">⌘</span><span class="command-trigger-label">COMMAND</span><kbd>Ctrl K</kbd>
+          </button>
+          <span class="local-pill"><i></i> LOCAL-FIRST</span>
+          <span class="uptime-compact"><small>UPTIME</small><strong id="uptimeValue">—</strong></span>
+          <span id="connStatus" class="connection"><i></i><span>Connecting</span></span>
+          <button class="icon-button mobile-settings" id="mobileSettingsBtn" title="Open settings" aria-label="Open settings">⚙</button>
+        </div>
+      </header>
+
+      <section id="overview" class="intro">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span>NOVA <span class="eyebrow-divider">/</span> SYSTEM MONITOR</div>
+          <h1>System overview</h1>
+          <p>Live performance and resource use for this device. Your samples stay on this computer.</p>
+          <div class="intro-actions">
+            <span class="updated-label"><span class="pulse-dot"></span> MONITORING THIS DEVICE</span>
+            <button class="button button-secondary" id="exportCsv"><span aria-hidden="true">↓</span> Export data</button>
+          </div>
+        </div>
+        <div class="device-summary" aria-label="Live machine summary">
+          <div class="device-summary-head">
+            <span>THIS DEVICE</span>
+            <span class="device-local">LOCAL</span>
+          </div>
+          <strong id="devicePlatform" class="device-platform">Connecting to system…</strong>
+          <div class="device-summary-stats">
+            <div><span>CPU</span><strong id="orbCpu">—</strong></div>
+            <div><span>MEMORY</span><strong id="orbMemory">—</strong></div>
+            <div><span>STORAGE</span><strong id="orbDisk">—</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="Current system metrics">
+        <article class="metric-card metric-cpu">
+          <div class="metric-top"><span class="metric-name"><i class="metric-dot"></i> PROCESSOR</span><span class="metric-tag">LIVE</span></div>
+          <div class="metric-reading"><div class="metric-value"><span id="cpuVal">—</span><small>%</small></div></div>
+          <div class="metric-progress" aria-hidden="true"><span id="cpuProgress"></span></div>
+          <div class="metric-caption" id="cpuCores">— logical cores</div>
+          <canvas id="cpuCanvas" class="mini-chart" width="300" height="62" aria-label="Recent CPU trend"></canvas>
+          <div class="metric-foot"><span>UTILIZATION</span><strong id="cpuPct">—</strong></div>
+        </article>
+        <article class="metric-card metric-memory">
+          <div class="metric-top"><span class="metric-name"><i class="metric-dot"></i> MEMORY</span><span class="metric-tag">LIVE</span></div>
+          <div class="metric-reading"><div class="metric-value"><span id="memVal">—</span><small>%</small></div></div>
+          <div class="metric-progress" aria-hidden="true"><span id="memoryProgress"></span></div>
+          <div class="metric-caption" id="memMeta">RAM in use</div>
+          <canvas id="memCanvas" class="mini-chart" width="300" height="62" aria-label="Recent memory trend"></canvas>
+          <div class="metric-foot"><span>CAPACITY USED</span><strong id="memPct">—</strong></div>
+        </article>
+        <article class="metric-card metric-storage">
+          <div class="metric-top"><span class="metric-name"><i class="metric-dot"></i> STORAGE</span><span class="metric-tag">LIVE</span></div>
+          <div class="metric-reading"><div class="metric-value"><span id="diskVal">—</span><small>%</small></div></div>
+          <div class="metric-progress" aria-hidden="true"><span id="diskProgress"></span></div>
+          <div class="metric-caption" id="diskMeta">Primary volume used</div>
+          <canvas id="diskCanvas" class="mini-chart" width="300" height="62" aria-label="Recent storage trend"></canvas>
+          <div class="metric-foot"><span>SPACE USED</span><strong id="diskPct">—</strong></div>
+        </article>
+        <article class="metric-card metric-process">
+          <div class="metric-top"><span class="metric-name"><i class="metric-dot"></i> PROCESSES</span><span class="metric-tag">LIVE</span></div>
+          <div class="metric-reading"><div class="metric-value process-value"><span id="procVal">—</span><small>RUNNING</small></div></div>
+          <div class="metric-progress process-progress" aria-hidden="true"><span></span></div>
+          <div class="metric-caption" id="procMeta">Running on this device</div>
+          <canvas id="procCanvas" class="mini-chart" width="300" height="62" aria-label="Recent process count trend"></canvas>
+          <div class="metric-foot"><span>NETWORK I/O</span><strong id="networkRate">—</strong></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article id="activity" class="panel trend-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">PERFORMANCE</div><h2>Recent activity</h2><p class="panel-subtitle">A rolling view of your most recent samples</p></div>
+            <div class="chart-legend"><span><i class="legend-cpu"></i>CPU</span><span><i class="legend-memory"></i>MEMORY</span><span><i class="legend-disk"></i>DISK</span></div>
+          </div>
+          <div class="chart-wrap"><canvas id="trendCanvas" width="1000" height="280" aria-label="Recent CPU, memory, and disk usage chart"></canvas><div id="chartEmpty" class="chart-empty">Waiting for the first system sample…</div></div>
+          <div class="chart-footer"><span id="historySummary">Collecting local samples</span><span class="chart-live"><i></i> LIVE STREAM</span></div>
+        </article>
+
+        <article class="panel health-panel">
+          <div class="panel-heading"><div><div class="eyebrow">SYSTEM READOUT</div><h2 id="systemStatusTitle">Establishing baseline</h2></div><span id="healthBadge" class="health-badge"><i></i> WAITING</span></div>
+          <p id="systemStatusText" class="health-copy">NOVA is collecting your first measurements. Your dashboard updates automatically.</p>
+          <div class="health-divider"></div>
+          <div class="health-row"><span><i class="health-check">✓</i> CPU use</span><strong id="healthCpu">—</strong></div>
+          <div class="health-row"><span><i class="health-check">✓</i> Memory use</span><strong id="healthMemory">—</strong></div>
+          <div class="health-row"><span><i class="health-check">✓</i> Storage use</span><strong id="healthDisk">—</strong></div>
+          <div class="health-footer"><span class="health-spark" aria-hidden="true">i</span><span>Thresholds can be changed in Alerts.</span></div>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel diagnostics-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">EVIDENCE-LED</div><h2>System signals</h2><p class="panel-subtitle">What the measurements suggest—and what to check next</p></div>
+            <button id="explainAI" class="button button-ai" disabled><span aria-hidden="true">✦</span> Explain with AI</button>
+          </div>
+          <div id="aiStatus" class="ai-status">Rule-based insights are available offline</div>
+          <div id="findings" class="findings"><div class="finding empty">Collecting telemetry…</div></div>
+          <div id="aiOutput" class="ai-output" aria-live="polite"></div>
+        </article>
+
+        <article id="alerts" class="panel alerts-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">THRESHOLD WATCH</div><h2>Alerts</h2><p class="panel-subtitle">Sustained conditions, not one-off spikes</p></div>
+            <button id="exportJson" class="text-button">Export JSON <span aria-hidden="true">↗</span></button>
+          </div>
+          <div id="alertsList" class="alerts-list"><div class="empty-state">No alerts yet. NOVA is watching.</div></div>
+          <div class="rules-divider"></div>
+          <div class="rules-head"><div><h3>Alert rules</h3><span>Choose a threshold to watch</span></div><span id="ruleCount" class="rule-count">—</span></div>
+          <div id="rulesList" class="rules-list"></div>
+          <form id="ruleForm" class="rule-form">
+            <label class="sr-only" for="ruleName">Rule name</label>
+            <input id="ruleName" type="text" maxlength="60" placeholder="Rule name" required>
+            <div class="rule-form-row">
+              <label class="sr-only" for="ruleMetric">Metric</label>
+              <select id="ruleMetric"><option value="cpu_percent">CPU</option><option value="memory_percent">Memory</option><option value="disk_percent">Disk</option></select>
+              <label class="sr-only" for="ruleThreshold">Threshold percent</label>
+              <input id="ruleThreshold" type="number" min="1" max="100" value="85" aria-label="Threshold percent">
+              <span>% for</span>
+              <label class="sr-only" for="ruleSustained">Sustained seconds</label>
+              <input id="ruleSustained" type="number" min="0" max="86400" value="30" aria-label="Sustained seconds">
+              <span>sec</span>
+              <button class="button button-add" type="submit" aria-label="Add alert rule">Add</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section id="processes" class="panel process-panel">
+        <div class="panel-heading">
+          <div><div class="eyebrow">PROCESS EXPLORER</div><h2>What’s using your resources?</h2><p class="panel-subtitle">Top CPU consumers on this device · names can be redacted in Settings</p></div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="processSearch" type="search" placeholder="Filter processes" aria-label="Filter processes"></label>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>PROCESS</th><th>PID</th><th>CPU</th><th>MEMORY</th><th>RESIDENT</th></tr></thead>
+            <tbody id="procTableBody"><tr><td colspan="5" class="empty-state">Waiting for process data…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-note"><span class="table-note-dot"></span> Process metrics are sampled locally. NOVA does not terminate processes.</div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-heading">
+          <div><div class="eyebrow">LOCAL TIME SERIES</div><h2>Recent samples</h2><p class="panel-subtitle">The last 30 measurements stored on this device</p></div>
+          <button id="refreshHistory" class="text-button">Refresh history <span aria-hidden="true">↻</span></button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table history-table">
+            <thead><tr><th>TIME</th><th>CPU</th><th>MEMORY</th><th>DISK</th><th>PROCESSES</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="5" class="empty-state">History will appear after the first sample.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span><span class="footer-mark">✦</span> NOVA <span class="footer-muted">· Personal System Observatory</span></span><span>LOCAL-FIRST BY DESIGN <i></i> No telemetry leaves this device unless you opt in to remote AI.</span></footer>
+    </main>
+  </div>
+
+  <div id="commandOverlay" class="command-overlay" hidden>
+    <button id="commandScrim" class="command-scrim" type="button" tabindex="-1" aria-label="Close command palette"></button>
+    <section class="command-palette" role="dialog" aria-modal="true" aria-labelledby="commandTitle" aria-describedby="commandHelp">
+      <h2 id="commandTitle" class="sr-only">NOVA command palette</h2>
+      <div class="command-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="commandInput" type="search" autocomplete="off" placeholder="Search commands…" aria-label="Search commands">
+        <kbd>ESC</kbd>
+      </div>
+      <div id="commandItems" class="command-items" role="listbox" aria-label="Available commands"></div>
+      <footer id="commandHelp" class="command-help"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>ENTER</kbd> to run</span></footer>
+    </section>
+  </div>
+
+  <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" aria-hidden="true">
+    <button class="modal-backdrop" id="modalBackdrop" aria-label="Close settings"></button>
+    <section class="modal-card">
+      <header class="modal-header"><div><div class="eyebrow">PREFERENCES</div><h2 id="settingsModalTitle">Settings</h2></div><button id="closeSettings" class="icon-button" aria-label="Close settings">×</button></header>
+      <div class="modal-body">
+        <section class="settings-section">
+          <div class="settings-title"><span class="settings-icon">⌁</span><div><h3>Monitoring</h3><p>Control how NOVA samples and stores system data.</p></div></div>
+          <div class="settings-grid">
+            <label class="setting-field"><span>Sample interval</span><span class="input-with-unit"><input id="sampleInterval" type="number" min="1" max="3600" value="5"><small>seconds</small></span></label>
+            <label class="setting-field"><span>History retention</span><span class="input-with-unit"><input id="retentionDays" type="number" min="1" max="3650" value="30"><small>days</small></span></label>
+            <label class="setting-field"><span>Alert deduplication</span><span class="input-with-unit"><input id="alertDedupWindow" type="number" min="0" max="86400" value="300"><small>seconds</small></span></label>
+          </div>
+          <label class="toggle-row"><span><strong>Redact process names</strong><small>Store and display generic process labels instead of names.</small></span><input id="redactProcessNames" type="checkbox"><i></i></label>
+        </section>
+        <section class="settings-section">
+          <div class="settings-title"><span class="settings-icon ai-settings-icon">✦</span><div><h3>AI explanations</h3><p>Optional. Rule-based diagnostics work without AI.</p></div></div>
+          <label class="toggle-row"><span><strong>Enable explanations</strong><small>Local summaries stay offline. When using a remote provider, metrics and findings are sent only when you request an explanation.</small></span><input id="aiEnabled" type="checkbox"><i></i></label>
+          <div class="settings-grid ai-grid">
+            <label class="setting-field"><span>Provider</span><select id="aiProvider"><option value="local">Local (offline)</option><option value="nvidia">NVIDIA NIM</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="cohere">Cohere</option><option value="openrouter">OpenRouter</option><option value="sambanova">SambaNova</option><option value="siliconflow">SiliconFlow</option><option value="zai">Z.AI</option></select></label>
+            <label class="setting-field"><span>Model</span><select id="aiModel"></select><small style="font-size:8px;color:#61727e;margin-left:4px;">Choose a model for your provider, or type a custom one below</small><input id="aiModelCustom" type="text" placeholder="Custom model (overrides selection)" style="margin-top:6px;width:100%;height:32px;border:1px solid #2a3a49;border-radius:6px;background:#09121b;color:#c4d0d6;padding:0 10px;font-size:11px;"></label>
+            <label class="setting-field setting-full"><span>API key <small>(memory only)</small></span><input id="aiApiKey" type="password" autocomplete="new-password" placeholder="Paste provider key; leave blank to keep current"></label>
+          </div>
+          <p class="settings-note"><span>ⓘ</span> Provider changes take effect after restart. API keys are not written to the config file; use environment variables for persistent credentials.</p>
+        </section>
+      </div>
+      <footer class="modal-footer"><span id="settingsMessage" role="status"></span><button id="saveSettings" class="button button-primary">Save preferences <span aria-hidden="true">→</span></button></footer>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
