@@ -119,3 +119,4 @@ packaged Windows executable.
 
 NOVA is local-first by default. Remote AI requests are only made after you
 opt in and configure a provider key. Process names can be redacted via settings.
+# N.O.V.A
